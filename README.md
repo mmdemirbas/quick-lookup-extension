@@ -302,6 +302,12 @@ into something worth coming back to.
   provides a translator, and is skipped when it does not.
 - Everything stored stays local. Preferences sync; the cache does not.
 
+## Feedback
+
+- Something broken? [Report a problem](https://github.com/mmdemirbas/quick-lookup-extension/issues/new?template=bug.yml).
+- An idea, or a step that was harder than it should be? [Suggest an idea](https://github.com/mmdemirbas/quick-lookup-extension/issues/new?template=idea.yml).
+- A question, or not sure it is a bug? [Start a discussion](https://github.com/mmdemirbas/quick-lookup-extension/discussions).
+
 ## License
 
 The code is MIT; see [LICENSE](LICENSE). The data it shows is not part of this
