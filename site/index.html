@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick Lookup — select text on any page and get the answer in place</title>
-<meta name="description" content="A browser extension that answers a selection where you are reading: definitions and pronunciation for a word, an entity card for a name, the sense that fits the page for a technical term. Ranked locally, no account, no model.">
-<meta property="og:title" content="Quick Lookup — select text on any page and get the answer in place">
-<meta property="og:description" content="A browser extension that answers a selection where you are reading: definitions and pronunciation for a word, an entity card for a name, the sense that fits the page for a technical term. Ranked locally, no account, no model.">
+<title>Quick Lookup: the meaning this page uses, under the word you selected</title>
+<meta name="description" content="Select text on any page and read the answer in a card under it: definitions and pronunciation for a word, an entity card for a name, and for a technical term the sense the page around it uses. Ranked locally, with no model.">
+<meta property="og:title" content="Quick Lookup: the meaning this page uses, under the word you selected">
+<meta property="og:description" content="Select text on any page and read the answer in a card under it: definitions and pronunciation for a word, an entity card for a name, and for a technical term the sense the page around it uses. Ranked locally, with no model.">
 <meta property="og:image" content="https://mmdemirbas.github.io/quick-lookup-extension/assets/card-on-page.png">
 <link rel="canonical" href="https://mmdemirbas.github.io/quick-lookup-extension/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3C/svg%3E">
@@ -28,10 +28,11 @@
 <main>
 <section class="hero"><div class="wrap">
   <p class="eyebrow">Browser extension · Chrome, Brave, Edge, Firefox · TypeScript · MIT</p>
-  <h1>The answer, where the question was.</h1>
-  <p class="lead">Select text on any page and a card opens under it with the most useful answer for that kind of text. An English word gets definitions, pronunciation and related words; a name gets an entity card; a technical term gets the sense that fits the page you are reading. Facts come from data sources, and meanings are ranked against the page locally, with no model.</p>
+  <h1>Get the meaning this page uses, under the word.</h1>
+  <p class="lead">Select a term and the card under it leads with the sense the page around it uses. An English word gets definitions, pronunciation and related words, a name gets an entity card, and you never leave the page. Facts come from data sources; meanings are ranked against the page on your machine, with no model.</p>
   <div class="cta"><a class="btn btn-solid" href="#install">Install</a><a class="btn btn-quiet" href="https://github.com/mmdemirbas/quick-lookup-extension" rel=noopener><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
-  <div class="stats"><div><b>7</b><span>kinds of selection, each with its own card</span></div><div><b>284</b><span>unit tests over the core, no browser needed</span></div><div><b>0</b><span>accounts, keys or models needed to look something up</span></div></div>
+  
+  <div class="stats"><div><b>7</b><span>kinds of selection, each with its own card</span></div><div><b>284</b><span>unit tests over the core, no browser needed</span></div><div><b>0</b><span>language models: meanings are ranked against the page on your machine</span></div></div>
   <div class="visual"><figure class="hero-fig frame window"><div class="bar"><i></i><i></i><i></i></div><img src="assets/card-on-page.png" alt="The card open under the word &quot;manifest&quot; on a page about table formats: pronunciation, how common the word is, the sentence on this page that defines it, then dictionary senses" loading="eager" width="1040" height="650"></figure></div>
 </div></section>
 
@@ -46,7 +47,7 @@
   
 </div></section>
 <section id="install"><div class="wrap">
-  <div class="section-head"><h2>Install</h2><p>Not in a store yet: build it and load it unpacked. Needs Node.js.</p></div>
+  <div class="section-head"><h2>Install</h2><p class="release">No release yet: build it from source below.</p><p>Not in a store yet: build it and load it unpacked. Needs Node.js.</p></div>
   <div class="install two"><div><h3>Build</h3><pre class="code"><code>git clone https://github.com/mmdemirbas/quick-lookup-extension.git
 cd quick-lookup-extension
 npm install
@@ -70,11 +71,17 @@ about:debugging        (Firefox)
   <div class="section-head"><h2>Go deeper</h2></div>
   <div class="links"><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension#readme" rel=noopener><b>README</b><span>Triggering, the side panel, dictionary packs, every permission and why it is asked for.</span><small>GitHub</small></a><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension/blob/main/SPEC.md" rel=noopener><b>Design</b><span>What the extension is for, how intent and ranking work, and the decisions behind them.</span><small>SPEC.md</small></a><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension/blob/main/docs/redesign-2026-08-11.md" rel=noopener><b>The redesign</b><span>The landscape research and the reasoning behind the August 2026 rewrite.</span><small>docs/redesign-2026-08-11.md</small></a></div>
 </div></section>
+
+<section id="feedback"><div class="wrap">
+  <div class="section-head"><h2>Feedback</h2><p>Issues and discussions are public, so an answer given once is there for the next person with the same question.</p></div>
+  <div class="links"><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension/issues/new?template=bug.yml" rel=noopener><b>Report a problem</b><span>Something does not work the way this page says. The form asks for the version and the steps.</span></a><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension/issues/new?template=idea.yml" rel=noopener><b>Suggest an idea</b><span>A missing feature, or a step that was harder than it should be.</span></a><a class="link-card" href="https://github.com/mmdemirbas/quick-lookup-extension/discussions" rel=noopener><b>Ask a question</b><span>Not sure it is a bug, or want to talk an idea through first.</span></a></div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
   <span>Quick Lookup</span>
   <span class="spacer"></span>
+  <a href="#feedback">Feedback</a>
   <a href="https://github.com/mmdemirbas/quick-lookup-extension" rel="noopener">GitHub</a>
   <a href="https://mdemirbas.com/en/projects/quick-lookup/" rel="noopener">Muhammed Demirbaş</a>
   <a href="https://mdemirbas.com/" rel="noopener">Other projects</a>
