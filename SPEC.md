@@ -385,7 +385,9 @@ the worker is torn down after about thirty seconds idle. The
 instant today.
 
 A card is cached only when at least one source answered, so a transient
-outage cannot stick for a week.
+outage cannot stick for a week. Its key covers the page context the card was
+composed from, so it is reused for the same word in the same place and never
+carries one page's sentence or ranking onto another.
 
 ## 11. Storage
 

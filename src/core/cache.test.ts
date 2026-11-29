@@ -27,8 +27,45 @@ test('the least recently used entry is the one evicted', () => {
 });
 
 test('the same word on two sites is two entries', () => {
-  const on = (host: string) => lookupKey('planner', 'word', host, 'en');
+  const on = (host: string) => lookupKey('planner', 'word', { host }, 'en');
   assert.notEqual(on('postgresql.org'), on('theknot.com'));
+});
+
+/**
+ * A card carries the sentence it was met in and the page's own definition,
+ * and its senses are ranked against both. Keyed by host, the second page of a
+ * site showed the first page's sentence and ranking.
+ */
+test('the same word on two pages of one site is two entries', () => {
+  const page = {
+    host: 'example.org',
+    title: 'The Larkspur table format',
+    topicTerms: ['larkspur', 'table'],
+    sentence: 'A manifest lists the data files.',
+    definitions: ['A manifest lists the data files.'],
+  };
+  const key = (change: object) => lookupKey('manifest', 'word', { ...page, ...change }, 'en');
+
+  for (const change of [
+    { title: 'Harbour customs' },
+    { topicTerms: ['harbour'] },
+    { nearestHeading: 'Cargo' },
+    { sentence: 'The captain hands over the manifest.' },
+    { definitions: [] },
+    { lang: 'de' },
+  ]) {
+    assert.notEqual(key(change), key({}), JSON.stringify(change));
+  }
+});
+
+test('looking the same word up again in the same place is answered from the cache', () => {
+  const page = { host: 'example.org', sentence: 'A manifest lists the data files.' };
+  const key = (url: string) => lookupKey('manifest', 'word', { ...page, url }, 'en');
+
+  // An address alone changes nothing on the card: no source reads it.
+  assert.equal(key('https://example.org/a#one'), key('https://example.org/a#two'));
+  // The sentence the reader met the word in is not readable off the key.
+  assert.ok(!key('https://example.org/a').includes('data files'));
 });
 
 /**
@@ -40,7 +77,8 @@ test('the same word on two sites is two entries', () => {
  * would have translated never ran.
  */
 test('turning translation on does not reach a card cached without it', () => {
-  const key = (shape: string) => lookupKey('snapshot', 'word', 'iceberg.apache.org', 'en', shape);
+  const key = (shape: string) =>
+    lookupKey('snapshot', 'word', { host: 'iceberg.apache.org' }, 'en', shape);
 
   const off = key(cardShape({}));
   const onDevice = key(cardShape({ glossLanguage: 'tr' }));

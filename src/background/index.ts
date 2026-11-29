@@ -406,7 +406,7 @@ async function handleLookup(
     packs: await packs.signature(),
     build: VERSION,
   });
-  const key = lookupKey(trimmed, decision.intent, page.host ?? '', lang, shape);
+  const key = lookupKey(trimmed, decision.intent, page, lang, shape);
 
   const remember = async (card: Card) => {
     await persistent.recordLookup({
