@@ -43,6 +43,7 @@ import {
   type Conversation,
 } from '../core/chat.ts';
 import { apiTarget, bridgeTarget, ChatError, streamChat } from '../platform/anthropic.ts';
+import { CHAT_DATA, hasDataConsent } from '../platform/consent.ts';
 import {
   maskApiKey,
   readApiKey,
@@ -216,7 +217,8 @@ async function addGloss(
           sourceLanguage: source ?? UNKNOWN_LANGUAGE,
           targetLanguage,
           preference: settings.appearance.translationService,
-          ...(settings.appearance.translationEmail
+          ...(settings.appearance.translationEmail &&
+          (await hasDataConsent(['personallyIdentifyingInfo']))
             ? { email: settings.appearance.translationEmail }
             : {}),
         });
@@ -278,6 +280,19 @@ async function handleChat(requestId: string, conversation: Conversation): Promis
           settings.chat.backend === 'bridge'
             ? 'No bridge token is set. Start the bridge, run ./ctl pair and paste the token into the extension settings.'
             : 'No API key is set. Add one in the extension settings.',
+        retryable: false,
+      });
+      return;
+    }
+
+    // Firefox lets the reader withdraw this in about:addons with the key
+    // still stored, so it is checked at the moment of sending.
+    if (!(await hasDataConsent(CHAT_DATA))) {
+      toPanel({
+        type: 'QL_CHAT_FAILED',
+        requestId,
+        message:
+          'Firefox has not been allowed to send your key and the page address. Turn both on for Quick Lookup in about:addons, under Permissions and data.',
         retryable: false,
       });
       return;

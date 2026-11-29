@@ -124,5 +124,12 @@ export function encodePng(size, rgba) {
 }
 
 export function iconPng(size) {
-  return encodePng(size, render(size));
+  // The store shows the 128 image as it is and asks for 96 pixels of art with
+  // 16 transparent pixels on each side:
+  // https://developer.chrome.com/docs/webstore/images#icon-size
+  if (size !== 128) return encodePng(size, render(size));
+  const art = render(96);
+  const padded = Buffer.alloc(128 * 128 * 4);
+  for (let y = 0; y < 96; y++) art.copy(padded, ((y + 16) * 128 + 16) * 4, y * 96 * 4, (y + 1) * 96 * 4);
+  return encodePng(128, padded);
 }

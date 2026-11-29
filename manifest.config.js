@@ -24,8 +24,6 @@ export const DATA_HOSTS = [
   'https://freedictionaryapi.com/*', // definitions and pronunciation
   'https://api.datamuse.com/*', // synonyms, related words, collocations, word frequency
   'https://tatoeba.org/*', // example sentences, with human translations
-  'https://www.wikidata.org/*', // structured facts for entities
-  'https://upload.wikimedia.org/*', // images referenced by the two above
   'https://api.stackexchange.com/*', // tag wikis: definitions of programming terms
   'https://registry.npmjs.org/*', // package facts, asked only on JavaScript pages
   'https://pypi.org/*', // package facts, asked only on Python pages
@@ -43,7 +41,10 @@ const BASE = {
   manifest_version: 3,
   name: 'Quick Lookup',
   version,
-  description: 'Instant, evidence-backed lookup for whatever you select.',
+  // Localised so the store listing can be offered in Turkish too; the pages
+  // themselves are English only.
+  description: '__MSG_extDescription__',
+  default_locale: 'en',
   // `unlimitedStorage` is for installed dictionary packs. One is about five
   // megabytes of definitions, and the default extension quota is not much
   // more than that in total.
@@ -83,7 +84,18 @@ export function manifestFor(target) {
         open_at_install: false,
       },
       browser_specific_settings: {
-        gecko: { id: 'quick-lookup@mmdemirbas', strict_min_version: '128.0' },
+        gecko: {
+          id: 'quick-lookup@mmdemirbas',
+          // 140 is the first desktop version with the data consent below.
+          strict_min_version: '140.0',
+          // What leaves the browser. A selection goes to the dictionary that
+          // answers it. The rest is asked for when the reader turns it on:
+          // src/platform/consent.ts.
+          data_collection_permissions: {
+            required: ['websiteContent'],
+            optional: ['authenticationInfo', 'browsingActivity', 'personallyIdentifyingInfo'],
+          },
+        },
       },
     };
   }

@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, mergeSettings, type Modifier, type Settings, type Tri
 import type { TranslationPreference } from '../core/online-translate.ts';
 import { ext } from '../platform/browser.ts';
 import { downloadTranslation, translationAvailability } from '../platform/ai.ts';
+import { CHAT_DATA, requestDataConsent, type DataType } from '../platform/consent.ts';
 import {
   classifyFiles,
   installPack,
@@ -134,7 +135,8 @@ $<HTMLButtonElement>('chatBridgeTest').addEventListener('click', () => {
   // ever test one typed the same minute — and the box is cleared on save, so
   // the everyday case sent no token at all and reported every working bridge
   // as refusing its own token.
-  void saveKeyIfTyped()
+  void askConsent()
+    .then(saveKeyIfTyped)
     .then(() =>
       ext.runtime.sendMessage({
         type: 'QL_BRIDGE_HEALTH',
@@ -166,6 +168,24 @@ $<HTMLButtonElement>('chatBridgeTest').addEventListener('click', () => {
 $<HTMLButtonElement>('chatForget').addEventListener('click', () => {
   void ext.runtime.sendMessage({ type: 'QL_CHAT_SAVE_KEY', apiKey: '' }).then(renderKeyState);
 });
+
+/**
+ * Firefox asks the reader before a key or an address may leave the browser.
+ * What they refuse is taken out of the form, so it is not stored either.
+ * Call this first in a click handler: the request needs the gesture.
+ */
+async function askConsent(): Promise<void> {
+  const key = fields.chatKey.value.trim() !== '';
+  const email = !fields.translationEmail.disabled && fields.translationEmail.value.trim() !== '';
+  const wanted: DataType[] = [
+    ...(key ? CHAT_DATA : []),
+    ...(email ? (['personallyIdentifyingInfo'] as const) : []),
+  ];
+  if (await requestDataConsent(wanted)) return;
+  if (key) fields.chatKey.value = '';
+  if (email) fields.translationEmail.value = '';
+  alert('Firefox permission was not given, so the API key and the email address you typed were not saved.');
+}
 
 /** Writes a newly typed key, if one was typed, and clears the box either way. */
 async function saveKeyIfTyped(): Promise<void> {
@@ -588,7 +608,8 @@ $('save').addEventListener('click', () => {
   // The key is written separately because it is stored separately: settings
   // go to `sync` and replicate to every signed-in browser, and a key must
   // not travel that way.
-  void saveKeyIfTyped()
+  void askConsent()
+    .then(saveKeyIfTyped)
     .then(() => ext.runtime.sendMessage({ type: 'QL_GET_SETTINGS' }))
     .then((current) => {
       // Everything this page does not own is taken from storage at the

@@ -77,6 +77,8 @@ async function buildTarget(target) {
     await writeFile(join(outdir, 'icons', `${size}.png`), iconPng(size));
   }
 
+  await cp(join(root, 'src', '_locales'), join(outdir, '_locales'), { recursive: true });
+
   const result = { outdir, contexts };
   if (watch) await emit(result);
   else await copyPages(outdir);

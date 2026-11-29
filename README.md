@@ -57,6 +57,7 @@ do the same thing.
 | Command | npm script | What it does |
 |---|---|---|
 | `./ctl build` | `build` | Builds the unpacked extension into `dist/chromium` |
+| `./ctl build store` | `package` | Writes the store uploads into `dist/store`; texts and steps are in `docs/store/` |
 | `./ctl dev` | `dev` | Same, with watch and source maps |
 | `./ctl dev bridge` | | Runs the local bridge on `127.0.0.1:8787` (see below) |
 | `./ctl pair` | | Puts the bridge token on the clipboard, for the extension settings |
@@ -267,7 +268,7 @@ into something worth coming back to.
 | `activeTab` | Reading the selection when triggered by the shortcut |
 | `sidePanel` | Opening the panel. Chromium only; Firefox's sidebar needs no permission |
 | `<all_urls>` content script | The selection handle must be able to appear on any page. The always-on script only listens for selection changes; everything else is loaded on first use |
-| Fifteen host permissions | Wikipedia, Wiktionary, freedictionaryapi.com, Datamuse, Tatoeba, Wikidata, Wikimedia images, Stack Exchange, npm, PyPI, crates.io, MDN, MyMemory, Google Translate and the Anthropic API. Each is listed with its reason in `manifest.config.js`. Stack Exchange, the registries and MDN are asked only for technical terms, the registries only on a page about that ecosystem, and the two translators only if you switch translation on. The Anthropic API is contacted only when a key is stored and only for a page you asked to discuss |
+| Thirteen host permissions | Wikipedia, Wiktionary, freedictionaryapi.com, Datamuse, Tatoeba, Stack Exchange, npm, PyPI, crates.io, MDN, MyMemory, Google Translate and the Anthropic API. Each is listed with its reason in `manifest.config.js`. Stack Exchange, the registries and MDN are asked only for technical terms, the registries only on a page about that ecosystem, and the two translators only if you switch translation on. The Anthropic API is contacted only when a key is stored and only for a page you asked to discuss |
 
 ## Privacy
 
