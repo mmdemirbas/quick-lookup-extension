@@ -227,36 +227,91 @@ export function sentenceAround(text: string, selected: string, at: number): stri
     // and quoted into their notes.
     const limit = Math.min(text.length, at + 300);
     const space = text.lastIndexOf(' ', limit);
-    end = space > at + selected.length ? space : limit;
+    // Only when there is something to cut. A list item has no full stop, and
+    // cutting at its last space dropped its last word.
+    end = limit < text.length && space > at + selected.length ? space : limit;
   }
 
   const sentence = text.slice(start, end).trim();
   return sentence.length > selected.length ? sentence : undefined;
 }
 
-/** The sentence around the selection, bounded so a long node stays cheap. */
-function enclosingSentence(
+/** How far either side of the selection a sentence is looked for. */
+const SENTENCE_REACH = 2000;
+
+const TEXT_NODE = 3;
+const ELEMENT_NODE = 1;
+
+/**
+ * The unbroken run of text around `anchor`, and where the anchor starts in it.
+ *
+ * A sentence belongs to its block, not to a text node. Inline markup splits it
+ * into several nodes, and documentation wraps exactly the words a reader looks
+ * up: "A <dfn>manifest</dfn> is a metadata file". Reading the selected node
+ * alone gave that selection no sentence, so the senses were ranked as if the
+ * page had said nothing and the everyday meaning led on a technical page.
+ *
+ * A child block or a line break ends the run, as it ends a sentence.
+ */
+function textRun(anchor: Node): { text: string; start: number } | undefined {
+  let block = anchor;
+  while (block.parentNode?.nodeType === ELEMENT_NODE) {
+    const tag = (block as Element).tagName;
+    if (tag === 'BODY' || BLOCK_TAGS.has(tag)) break;
+    block = block.parentNode;
+  }
+
+  let text = '';
+  let start = -1;
+  let ended = false;
+  const visit = (node: Node): void => {
+    if (ended) return;
+    if (node === anchor) start = text.length;
+    if (node.nodeType === TEXT_NODE) {
+      text += node.nodeValue ?? '';
+      return;
+    }
+    const tag = (node as Element).tagName;
+    if (SKIP_TAGS.has(tag)) return;
+    // No block below `block` can hold the anchor, so its text is never
+    // wanted: it either ends the run or comes before it.
+    if (node !== block && (tag === 'BR' || BLOCK_TAGS.has(tag))) {
+      if (start >= 0) ended = true;
+      else text = '';
+      return;
+    }
+    for (const child of node.childNodes) visit(child);
+  };
+  visit(block);
+
+  return start < 0 ? undefined : { text, start };
+}
+
+/** The sentence around the selection, bounded so a long block stays cheap. */
+export function enclosingSentence(
   node: Node | null,
   selected: string,
-  offset?: number,
+  offset = 0,
 ): string | undefined {
-  const text = node?.textContent;
-  if (!text || text.length > 4000) return undefined;
+  if (!node) return undefined;
 
-  // Where the selection actually starts, when that is knowable. Searching
-  // for the text instead found the *first* occurrence, so selecting the
-  // second "manifest" in "A manifest lists files. Each manifest belongs to a
-  // snapshot." reported the first sentence — and that string is what the
-  // card shows as where the word was met, what a note quotes, and what the
-  // senses are ranked against. The offset only means characters when the
-  // container is a text node; on an element it is a child index.
-  const at =
-    node?.nodeType === Node.TEXT_NODE && offset !== undefined && text.startsWith(selected, offset)
-      ? offset
-      : text.indexOf(selected);
+  // The offset means characters in a text node and a child index on an
+  // element, so an element is first resolved to the child it points at.
+  const child = node.nodeType === TEXT_NODE ? undefined : node.childNodes[offset];
+  const run = textRun(child ?? node);
+  if (!run) return undefined;
+
+  // Where the selection actually starts. Searching the whole block for the
+  // text instead finds the *first* occurrence, so selecting the second
+  // "manifest" in "A manifest lists files. Each manifest belongs to a
+  // snapshot." reported the first sentence.
+  const from = run.start + (node.nodeType === TEXT_NODE ? offset : 0);
+  const at = run.text.indexOf(selected, from);
   if (at < 0) return undefined;
 
-  return sentenceAround(text, selected, at);
+  const cut = Math.max(0, at - SENTENCE_REACH);
+  const near = run.text.slice(cut, at + selected.length + SENTENCE_REACH);
+  return sentenceAround(near, selected, at - cut);
 }
 
 /**

@@ -42,13 +42,22 @@ export function selectProviders(all: Provider[], decision: Decision): Provider[]
   return chosen.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
 }
 
-/** Page topic plus the enclosing sentence, used to rank senses. */
+/**
+ * Page topic, the enclosing sentence and the page's own definitions of the
+ * word, used to rank senses.
+ *
+ * The definitions are the most direct statement of what this page means by
+ * the word, and they still say it when the selection is elsewhere: "Restart
+ * the driver after a crash" explains nothing, three screens below "The driver
+ * is the process that plans a job".
+ */
 export function rankingContext(request: LookupRequest): string[] {
   const parts = [
     ...(request.page.topicTerms ?? []),
     ...(request.page.nearestHeading ? contentWords(request.page.nearestHeading) : []),
     ...(request.page.sentence ? contentWords(request.page.sentence) : []),
     ...(request.page.title ? contentWords(request.page.title) : []),
+    ...(request.page.definitions ?? []).flatMap(contentWords),
   ];
   // The selection itself is not context; it would match every sense equally.
   const selfWords = new Set(contentWords(request.text));

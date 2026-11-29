@@ -96,7 +96,9 @@ that, but a network outage is not a reason to block a commit.
    link to the page it came from — the dictionary text is Wiktionary's,
    under CC BY-SA, and that licence asks for the link back.
 4. **Page context.** The page is profiled once — title, headings,
-   description — and that profile biases the search and ranks the senses.
+   description — and that profile biases the search and ranks the senses,
+   together with the sentence you met the word in and the sentences where
+   the page defines it.
    This is what makes `manifest` on an Iceberg page resolve to Apache
    Iceberg rather than the everyday adjective. It also decides which
    sources are worth asking: a package registry answers only on a page

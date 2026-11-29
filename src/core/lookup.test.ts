@@ -171,3 +171,63 @@ test('the page answers before anything is asked of the network', async () => {
   const pending = Object.values(card.slots).filter((slot) => slot?.state === 'pending');
   assert.ok(pending.length > 0, 'everything the worker owns is still pending');
 });
+
+/**
+ * Words whose everyday meaning differs from what a technical page means by
+ * them. The dictionary lists the everyday one first, so only the page can
+ * put the other one on top.
+ */
+const TWO_MEANINGS = [
+  {
+    word: 'driver',
+    everyday: 'A person who operates a motor vehicle.',
+    technical: 'A program that plans a job and coordinates its executors.',
+    definedAs: 'The driver is the process that plans a job and hands tasks to executors.',
+    usedAs: 'Restart the driver after a crash.',
+  },
+  {
+    word: 'bucket',
+    everyday: 'An open container with a handle, used to carry liquids.',
+    technical: 'A partition of a hash table that holds the entries sharing one hash value.',
+    definedAs: 'A bucket is a partition holding rows whose key has the same hash value.',
+    usedAs: 'Compaction rewrites a bucket overnight.',
+  },
+  {
+    word: 'manifest',
+    everyday: 'Evident to the senses; apparent.',
+    technical: 'A file containing metadata describing other files.',
+    definedAs: 'A manifest is a metadata file that lists the data files making up a snapshot.',
+    usedAs: 'Readers open the manifest and follow it.',
+  },
+];
+
+for (const { word, everyday, technical, definedAs, usedAs } of TWO_MEANINGS) {
+  const dictionary = fakeProvider('dict', ['word'], async () => ({
+    slots: {
+      senses: [
+        { definition: everyday, source: 'dict' },
+        { definition: technical, source: 'dict' },
+      ],
+    },
+  }));
+  const lead = async (page: LookupRequest['page']) => {
+    const card = await runLookup(request({ text: word, page }), decision('word'), {
+      http: noHttp,
+      providers: [dictionary],
+    });
+    return card.slots.gloss?.data;
+  };
+
+  test(`"${word}" leads with the meaning the page defines, wherever it was selected`, async () => {
+    // The sentence the reader selected in uses the word without explaining
+    // it, and neither the title nor a heading says anything about it.
+    assert.equal(
+      await lead({ title: 'Larkspur guide', sentence: usedAs, definitions: [definedAs] }),
+      technical,
+    );
+  });
+
+  test(`"${word}" keeps the dictionary's order on a page that says nothing about it`, async () => {
+    assert.equal(await lead({ title: 'Larkspur guide' }), everyday);
+  });
+}
