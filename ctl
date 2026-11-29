@@ -30,6 +30,8 @@ op_build() { npm run build -- "$@"; }
 
 op_build_preview() { npm run preview -- "$@"; }
 
+op_build_store() { npm run package -- "$@"; }
+
 op_check() {
 	npm run check
 	./ctl --check

@@ -22,6 +22,9 @@ target = "browser:extension"
 [operations."build preview"]
 summary = "A page that renders the card outside the extension, in dist/preview"
 
+[operations."build store"]
+summary = "The store uploads in dist/store: one zip per browser and the source archive"
+
 [operations.check]
 summary = "Typecheck, tests and build, then ctl against ajans.toml: the gate before any commit"
 
