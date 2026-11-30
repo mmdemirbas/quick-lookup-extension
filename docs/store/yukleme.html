@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Lookup: Chrome Web Store yükleme sayfası</title>
+<style>
+:root{--bg:#eeebe4;--card:#fff;--fg:#1a1611;--muted:#6f665a;--line:#e6e0d6;--accent:#2b5cd9;--accent-fg:#fff;--accent-bg:#e8eefc;--ok:#0a7048;--ok-bg:#e2f2ea;--bad:#ab4321;--bad-bg:#fbe9e2;--warn:#8a5208;--warn-bg:#fbf0dc;--box:#faf8f4;--own:#6439ad;--own-bg:#f0eafb;--shadow:0 1px 2px rgba(26,22,17,.06),0 4px 12px -5px rgba(26,22,17,.14)}
+@media (prefers-color-scheme:dark){:root{--bg:#121315;--card:#1d1f22;--fg:#e7e8ea;--muted:#a2a7ae;--line:#33363a;--accent:#80abff;--accent-fg:#0b1730;--accent-bg:#1b2841;--ok:#6ccf8b;--ok-bg:#15301e;--bad:#ff8a80;--bad-bg:#3a1917;--warn:#f0c46a;--warn-bg:#32260f;--box:#17181b;--own:#c2a5ff;--own-bg:#271f3d;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 12px -5px rgba(0,0,0,.5)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box}
+html{scroll-padding-top:8rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--box);border:1px solid var(--line);border-radius:.25rem;padding:0 .25rem}
+header.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:60rem;margin:0 auto;padding:.65rem 1.25rem .75rem;display:grid;grid-template-columns:1fr auto;gap:.35rem 1rem;align-items:center}
+.top h1{font-size:1.05rem;margin:0}
+.top .count{font-size:.95rem;color:var(--muted);text-align:right}
+.bar{grid-column:1/-1;height:.45rem;background:var(--line);border-radius:1rem;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.top .actions{grid-column:1/-1;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+#next{flex:0 1 auto;max-width:75%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reset{margin-left:auto}
+main{max-width:60rem;margin:0 auto;padding:1rem 1.25rem 4rem}
+.lead{font-size:1.05rem}
+section{margin:2.25rem 0 0}
+h2{font-size:1.4rem;margin:0}
+.doc{font-size:.85rem;color:var(--muted);margin:.15rem 0 .5rem}
+.intro{margin:.25rem 0 1rem}
+ol.rows{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+.row{display:grid;grid-template-columns:4.2rem 1fr;gap:.9rem;background:var(--card);box-shadow:var(--shadow);border-radius:10px;padding:1rem 1.1rem}
+.row.current{box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.row.done{background:transparent;box-shadow:none;outline:1px dashed var(--line)}
+.row.done .body>*:not(.field){opacity:.55}
+.row.own{box-shadow:inset 5px 0 0 var(--own),var(--shadow)}
+.row.own.current{box-shadow:inset 5px 0 0 var(--own),0 0 0 3px var(--accent),var(--shadow)}
+.tick{display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.8rem;color:var(--muted);cursor:pointer;user-select:none}
+.tick input{width:1.7rem;height:1.7rem;margin:0;accent-color:var(--ok);cursor:pointer}
+.row.done .tick{color:var(--ok);font-weight:600}
+.body{min-width:0}
+.field{font-weight:650;font-size:1.08rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.badge{font-size:.72rem;font-weight:600;padding:.1rem .5rem;border-radius:1rem;background:var(--line);color:var(--fg)}
+.badge.maybe{background:var(--warn-bg);color:var(--warn)}
+.badge.opt{background:var(--accent-bg);color:var(--accent)}
+.badge.own{background:var(--own-bg);color:var(--own)}
+.row.current .field::after{content:"Şimdi bu";font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:1rem;background:var(--accent);color:var(--accent-fg)}
+.row.done .field::after{content:"Tamam";font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:1rem;background:var(--ok-bg);color:var(--ok)}
+.todo{margin:.3rem 0 .65rem}
+.copywrap{margin:.5rem 0}
+.copywrap .label{font-size:.85rem;color:var(--muted);margin-bottom:.2rem}
+pre.box{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--box);border:1px solid var(--line);border-radius:.4rem;padding:.75rem .9rem;margin:0;max-height:24rem;overflow:auto}
+pre.readonly{border-style:dashed}
+.meta{display:flex;gap:.8rem;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:.4rem;font-size:.9rem;color:var(--muted)}
+.count.over{color:var(--bad);font-weight:700}
+.count.ok{color:var(--ok)}
+button{font:inherit;font-size:.95rem;padding:.42rem .95rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;transition:filter .16s ease-out,transform .16s ease-out}
+button:hover:not(:disabled){filter:brightness(1.1)}
+button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.row:not(.current) button[data-act]:not(.flash){background:transparent;color:var(--accent)}
+button.flash{background:var(--ok);border-color:var(--ok)}
+.choice{display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;margin:.4rem 0}
+.choice .val{font-weight:700;font-size:1.05rem;background:var(--accent-bg);color:var(--accent);border-radius:.35rem;padding:.15rem .6rem}
+.choice .val.no{background:var(--line);color:var(--fg)}
+.src{font-size:.8rem;color:var(--muted)}
+ul.picks{margin:.3rem 0;padding-left:1.2rem}
+ul.picks li{margin:.2rem 0}
+.file{display:grid;grid-template-columns:8rem 1fr auto;gap:.9rem;align-items:center;margin:.5rem 0}
+.file .thumb{width:8rem;height:5rem;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:.3rem;overflow:hidden}
+.file .thumb img{max-width:100%;max-height:100%}
+.file .thumb.zip{font-weight:700;color:var(--muted);background:var(--box)}
+.file .name{font-weight:600;overflow-wrap:anywhere}
+.path{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere}
+.dim{font-size:.9rem}
+.dim.ok{color:var(--ok)}
+.dim.bad{color:var(--bad);font-weight:700}
+.note{border-left:4px solid var(--warn);background:var(--warn-bg);padding:.6rem .85rem;border-radius:.3rem;margin:.6rem 0}
+.note.danger{border-color:var(--bad);background:var(--bad-bg)}
+.note.info{border-color:var(--accent);background:var(--accent-bg)}
+.note p{margin:.2rem 0}
+ol.steps{margin:.4rem 0;padding-left:1.4rem}
+ol.steps li{margin:.3rem 0}
+blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:3px solid var(--line);color:var(--muted);font-size:.93rem;white-space:pre-wrap}
+.compose{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.compose label{font-weight:600}
+.slot{font-size:.85rem;font-weight:600;color:var(--warn);margin:.15rem 0 .15rem .9rem}
+.compose input{font:15px ui-monospace,Menlo,monospace;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.4rem;background:var(--box);color:var(--fg);flex:1;min-width:14rem}
+.after p,.after li{max-width:48rem}
+footer{margin-top:3rem;font-size:.85rem;color:var(--muted)}
+@media (max-width:640px){.row{grid-template-columns:1fr}.tick{flex-direction:row}.file{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-store="yukleme:quick-lookup:0.4.0">
+<header class="top"><div class="in">
+  <h1>Quick Lookup 0.4.0 · Chrome Web Store'a yükleme</h1>
+  <div class="count" id="count">0 / 0 tamam</div>
+  <div class="bar"><span></span></div>
+  <div class="actions">
+    <button id="next" type="button">Sıradaki adıma git</button>
+    <button id="reset" class="ghost" type="button">İşaretleri sıfırla</button>
+  </div>
+</div></header>
+
+<main>
+<p class="lead">Bu sayfa, geliştirici panelindeki formları sırayla doldurmanız için hazırlandı. Her satırda panelde göreceğiniz alanın adı, ne yapacağınız ve yapıştıracağınız metin var. Bir satırı bitirince solundaki kutuyu işaretleyin; işaretler bu tarayıcıda saklanır, sayfayı kapatıp sonra kaldığınız yerden devam edebilirsiniz. İsteğe bağlı bir adımı geçecekseniz onu da işaretleyin.</p>
+<div class="note info"><p>Metinler <code>docs/store/</code> altındaki hazırlık dosyalarından harfi harfine alındı; hiçbiri değiştirilmedi. Alan adları ve sıra, Google'ın belgelerinden 2026-11-30'da okundu. Belgenin bir alanın adını kesin vermediği yerde satırda <span class="badge maybe">adı farklı olabilir</span> yazar.</p></div>
+
+<section id="once">
+<h2>0. Başlamadan önce</h2>
+<p class="doc">Kaynak: <a href="submit.md">submit.md</a> · <a href="https://developer.chrome.com/docs/webstore/using-api" target="_blank" rel="noopener">developer.chrome.com/docs/webstore/using-api</a> (iki adımlı doğrulama)</p>
+<ol class="rows">
+<li class="row" id="once-deneme" data-name="Paketi elle deneyin">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Paketi elle deneyin</span><span class="badge opt">isteğe bağlı, riski sizde</span></div>
+    <div class="note danger"><p><b>Bu denemeyi henüz kimse yapmadı.</b> <code>submit.md</code>, yüklemeden önce paketin birkaç dakika kullanılmasını istiyor. Yapıldığına dair bir kayıt yok; bu sayfa hazırlanırken de yapılmadı. Geçerseniz uzantıyı ilk kullanan kişi incelemeci olur.</p></div>
+    <ol class="steps">
+      <li>Chrome'un adres çubuğuna <code>chrome://extensions</code> yazın.</li>
+      <li>Sağ üstteki <b>Developer mode</b> anahtarını açın.</li>
+      <li><b>Load unpacked</b> düğmesine basın. Açılan pencerede Cmd+Shift+G'ye basın, aşağıdaki yolu yapıştırın, klasörü seçin.</li>
+      <li>İngilizce bir makale açın, bir sözcüğe çift tıklayın: altında bir kart açılmalı, kaynaklar birkaç saniyede yanıt vermeli.</li>
+      <li>Sayfaya sağ tıklayıp <b>Open the Quick Lookup panel</b> seçin; kart ve son aramalar yan panelde görünmeli.</li>
+      <li>Araç çubuğundaki düğmeden kartın bu sitede nasıl açılacağını değiştirin. Birkaç dakika olağan kullanın.</li>
+    </ol>
+    <div class="file" data-rel="../../dist/chromium/">
+      <div class="thumb zip">klasör</div>
+      <div><div class="name">dist/chromium</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+    <p class="src"><code>submit.md</code>'deki ikinci adım Firefox içindir; bu sayfanın konusu değil.</p>
+  </div>
+</li>
+<li class="row" id="once-2sv" data-name="2-Step Verification">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">2-Step Verification</span></div>
+    <p class="todo">Geliştirici hesabınızın Google hesabında iki adımlı doğrulama açık olsun; Google yayımlamak için bunu şart koşuyor.</p>
+  </div>
+</li>
+<li class="row" id="once-hesap" data-name="Account: publisher name, contact email">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Account: publisher name, contact email</span></div>
+    <p class="todo">Panelin Account sayfasında yayıncı adını yazın ve iletişim e-postasını doğrulayın. İki uzantı için bir kez yapılır.</p>
+  </div>
+</li>
+<li class="row own" id="once-trader" data-name="Trader / non-trader">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Trader / non-trader</span><span class="badge own">bunu siz yanıtlayın</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Account sayfasındaki tüccar sorusunu kendi durumunuza göre yanıtlayın. <code>submit.md</code> şunu not ediyor: arkasında bir işletme olmayan ücretsiz bir uzantı "non-trader" durumudur. Karar sizin.</p>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="paket">
+<h2>1. Paketi yükleyin</h2>
+<p class="doc">Google belgesi: <a href="https://developer.chrome.com/docs/webstore/publish" target="_blank" rel="noopener">Publish in the Chrome Web Store · Upload your item</a></p>
+<ol class="rows">
+<li class="row" id="paket-panel" data-name="Developer Dashboard">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Developer Dashboard</span></div>
+    <p class="todo">Geliştirici panelini açın ve hesabınızla giriş yapın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="submit.md">https://chrome.google.com/webstore/devconsole</pre>
+      <div class="meta"><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="paket-zip" data-name="Add new item: zip">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Add new item</span></div>
+    <p class="todo"><b>Add new item</b> düğmesine basın, <b>Choose file</b> ile bu zip dosyasını seçin, sonra <b>Upload</b> deyin.</p>
+    <div class="file" data-rel="../../dist/store/quick-lookup-0.4.0-chromium.zip">
+      <div class="thumb zip">ZIP</div>
+      <div><div class="name">quick-lookup-0.4.0-chromium.zip</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+    <p class="src">Dosya penceresinde Cmd+Shift+G'ye basıp yolu yapıştırın. <code>submit.md</code> bu düğmeye "Items &gt; New item" diyor; Google'ın belgesi "Add new item" diyor. Firefox ve kaynak zip'leri Chrome'a yüklenmez.</p>
+    <div class="note info"><p>Google'ın belgesine göre yeni bir yayıncı en çok iki yayımlanmış uzantıyla başlar. Bu ve Subtitle Overlay bu sınırı doldurur.</p></div>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="liste">
+<h2>2. Store listing</h2>
+<p class="doc">Google belgeleri: <a href="https://developer.chrome.com/docs/webstore/cws-dashboard-listing" target="_blank" rel="noopener">Complete your listing information</a> · <a href="https://developer.chrome.com/docs/webstore/images" target="_blank" rel="noopener">Supplying Images</a></p>
+<p class="intro">Sol menüden <b>Store listing</b> sekmesini açın. Google'ın belgeleri bu sekmedeki yazı alanları için karakter sınırı vermiyor; sayılar karşılaştırma içindir. Panel bir sınır gösterir ve metin onu aşarsa metni kısaltmayın, not alın.</p>
+<ol class="rows">
+<li class="row" id="liste-ozet" data-name="Title ve Summary (paketten gelir)">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Title ve Summary</span><span class="badge">paketten gelir, yazmayın</span></div>
+    <p class="todo">Ad ve kısa özet paketin içinden gelir; yalnızca panelde böyle göründüğüne bakın.</p>
+    <div class="copywrap">
+      <div class="label">Title</div>
+      <pre class="box readonly" data-src="listing.md">Quick Lookup</pre>
+    </div>
+    <div class="copywrap">
+      <div class="label">Summary, English</div>
+      <pre class="box readonly" data-src="listing.md" data-limit="132">Select a word on any page and read its meaning in a card under it. Dictionary, encyclopedia and tech sources. No account.</pre>
+      <div class="meta"><span class="count ok">121 / 132 karakter</span></div>
+    </div>
+    <div class="copywrap">
+      <div class="label">Summary, Turkish</div>
+      <pre class="box readonly" data-src="listing.md" data-limit="132">Bir sözcüğü seçin, anlamını altında açılan kartta okuyun. Sözlük, ansiklopedi ve teknik kaynaklar. Hesap gerekmez.</pre>
+      <div class="meta"><span class="count ok">114 / 132 karakter</span></div>
+    </div>
+    <p class="src">132 sınırı: <a href="https://developer.chrome.com/docs/webstore/best_listing" target="_blank" rel="noopener">best_listing</a> ve <a href="https://developer.chrome.com/docs/webstore/prepare" target="_blank" rel="noopener">prepare</a>.</p>
+  </div>
+</li>
+<li class="row" id="liste-aciklama-en" data-name="Description (English)">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Description</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Sayfanın üstündeki dil seçici English'teyken bu metni açıklama alanına yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="listing.md">Select a word, a name or a technical term and read about it in a card under the selection, without leaving the page.
+
+WHAT THE CARD SHOWS
+- A word: pronunciation, how common it is, definitions, related words and example sentences.
+- A name: a short Wikipedia summary.
+- A technical term: when a sentence on the page defines it, the card quotes that sentence. Tag descriptions from Stack Exchange and, on pages about JavaScript, Python or Rust, the package's version and licence.
+- Every definition links to the page it came from.
+
+HOW YOU CONTROL IT
+- Open the card on selection, from a small handle, with a modifier key, or not at all. Set it per site.
+- Drag a card to keep it and compare two words side by side.
+- Install dictd or StarDict dictionary files and look words up offline.
+- Copy a card as text, Markdown or an Anki note, with the sentence you met the word in.
+
+WHAT LEAVES YOUR BROWSER
+- The selected text goes to the sources that answer it: Wiktionary, Wikipedia, freedictionaryapi.com, Datamuse, Tatoeba, Stack Exchange, npm, PyPI, crates.io and MDN. With the default setting this happens when you select text; choose the handle or a modifier key if you would rather decide each time.
+- Online translation (Google Translate or MyMemory) is off until you switch it on.
+- Optional: right-click a page and ask Claude about it, with your own Anthropic API key. That sends the page to Anthropic, and only for the page you chose. Anthropic bills you for it.
+- No analytics, no ads, no account, and the developer receives none of your data.
+
+WHAT IT DOES NOT DO
+- It is not a full-page translator.
+- The interface is in English. Definitions come mostly from English sources.
+
+Open source (MIT): https://github.com/mmdemirbas/quick-lookup-extension</pre>
+      <div class="meta"><span class="count">1757 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-kategori" data-name="Category">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Category</span></div>
+    <div class="choice">Seçin: <span class="val">Education</span> <span class="src">listing.md</span></div>
+  </div>
+</li>
+<li class="row" id="liste-dil" data-name="Language">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Language</span></div>
+    <div class="choice">Seçin: <span class="val">English</span> <span class="src">listing.md</span></div>
+    <p class="src">Türkçe açıklama bu sekmenin sonunda, dil seçiciden ayrıca eklenir.</p>
+  </div>
+</li>
+<li class="row" id="liste-simge" data-name="Store icon">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Store icon</span></div>
+    <p class="todo">Mağaza simgesi olarak bu dosyayı yükleyin.</p>
+    <div class="file" data-rel="images/icon-128.png" data-size="128x128">
+      <div class="thumb"><img src="images/icon-128.png" alt=""></div>
+      <div><div class="name">icon-128.png</div><div class="dim">istenen 128 x 128</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-ekran-1" data-name="Screenshots: 1">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Screenshots: 1</span></div>
+    <p class="todo">İlk ekran görüntüsü olarak bunu yükleyin. Sıra mağazadaki sıradır.</p>
+    <div class="file" data-rel="images/screenshot-1-word.png" data-size="1280x800">
+      <div class="thumb"><img src="images/screenshot-1-word.png" alt=""></div>
+      <div><div class="name">screenshot-1-word.png</div><div class="dim">istenen 1280 x 800</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-ekran-2" data-name="Screenshots: 2">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Screenshots: 2</span></div>
+    <p class="todo">İkinci ekran görüntüsü.</p>
+    <div class="file" data-rel="images/screenshot-2-term-on-page.png" data-size="1280x800">
+      <div class="thumb"><img src="images/screenshot-2-term-on-page.png" alt=""></div>
+      <div><div class="name">screenshot-2-term-on-page.png</div><div class="dim">istenen 1280 x 800</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-ekran-3" data-name="Screenshots: 3">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Screenshots: 3</span></div>
+    <p class="todo">Üçüncü ekran görüntüsü.</p>
+    <div class="file" data-rel="images/screenshot-3-dark.png" data-size="1280x800">
+      <div class="thumb"><img src="images/screenshot-3-dark.png" alt=""></div>
+      <div><div class="name">screenshot-3-dark.png</div><div class="dim">istenen 1280 x 800</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-ekran-4" data-name="Screenshots: 4">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Screenshots: 4</span></div>
+    <p class="todo">Dördüncü ekran görüntüsü. Google en çok beş kabul ediyor; beşinci hazır değil, gerekmez.</p>
+    <div class="file" data-rel="images/screenshot-4-settings.png" data-size="1280x800">
+      <div class="thumb"><img src="images/screenshot-4-settings.png" alt=""></div>
+      <div><div class="name">screenshot-4-settings.png</div><div class="dim">istenen 1280 x 800</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+    <p class="src">Tanıtım videosu (YouTube bağlantısı) isteğe bağlıdır ve hazır değil; o alanı boş bırakın.</p>
+  </div>
+</li>
+<li class="row" id="liste-kucuk" data-name="Small promo tile">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Small promo tile</span><span class="badge opt">isteğe bağlı, hazır</span></div>
+    <p class="todo">Küçük tanıtım görseli olarak bunu yükleyin.</p>
+    <div class="file" data-rel="images/promo-small-440x280.png" data-size="440x280">
+      <div class="thumb"><img src="images/promo-small-440x280.png" alt=""></div>
+      <div><div class="name">promo-small-440x280.png</div><div class="dim">istenen 440 x 280</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-genis" data-name="Marquee promo tile">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Marquee promo tile</span><span class="badge opt">isteğe bağlı, hazır</span></div>
+    <p class="todo">Geniş tanıtım görseli olarak bunu yükleyin.</p>
+    <div class="file" data-rel="images/promo-marquee-1400x560.png" data-size="1400x560">
+      <div class="thumb"><img src="images/promo-marquee-1400x560.png" alt=""></div>
+      <div><div class="name">promo-marquee-1400x560.png</div><div class="dim">istenen 1400 x 560</div><div class="path"></div></div>
+      <button type="button" data-act="path">Yolu kopyala</button>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-resmi" data-name="Official URL">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Official URL</span><span class="badge opt">isteğe bağlı</span></div>
+    <p class="todo">Hazırlık notlarında bu alan yok. Açılır listede yalnızca Search Console'da doğrulanmış siteleriniz çıkar; birini seçmek sizin kararınız, boş bırakmak da olur.</p>
+  </div>
+</li>
+<li class="row" id="liste-anasayfa" data-name="Homepage URL">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Homepage URL</span></div>
+    <p class="todo">Bu adresi yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="listing.md">https://tools.mdemirbas.com/quick-lookup-extension/</pre>
+      <div class="meta"><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-destek" data-name="Support URL">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Support URL</span></div>
+    <p class="todo">Bu adresi yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="listing.md">https://github.com/mmdemirbas/quick-lookup-extension/issues</pre>
+      <div class="meta"><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="liste-yetiskin" data-name="Mature content">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Mature content</span></div>
+    <div class="choice">Seçin: <span class="val no">No</span> (kapalı bırakın) <span class="src">listing.md</span></div>
+  </div>
+</li>
+<li class="row" id="liste-kaydet" data-name="Save draft">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Save draft</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Dili değiştirmeden önce sayfayı kaydedin.</p>
+  </div>
+</li>
+<li class="row" id="liste-aciklama-tr" data-name="Description (Turkish)">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Description, Turkish</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Sayfanın üstündeki dil seçiciden Turkish'i seçin, bu metni açıklama alanına yapıştırın, sonra yeniden kaydedin.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="listing.md">Bir sözcük, özel ad ya da teknik terim seçin; sayfadan ayrılmadan, seçimin altında açılan kartta okuyun.
+
+KARTTA NE VAR
+- Sözcük: okunuş, ne kadar yaygın olduğu, tanımlar, ilişkili sözcükler ve örnek cümleler.
+- Özel ad: kısa bir Wikipedia özeti.
+- Teknik terim: sayfada onu tanımlayan bir cümle varsa kart o cümleyi alıntılar. Stack Exchange etiket açıklamaları ve JavaScript, Python ya da Rust sayfalarında paketin sürümü ile lisansı.
+- Her tanım, alındığı sayfaya bağlantı verir.
+
+DENETİM SİZDE
+- Kart seçince, küçük bir düğmeyle, bir değiştirici tuşla açılsın ya da hiç açılmasın; her site için ayrı ayarlayın.
+- Kartı sürükleyip sabitleyin, iki sözcüğü yan yana karşılaştırın.
+- dictd veya StarDict sözlük dosyalarını yükleyin, çevrimdışı arayın.
+- Kartı düz metin, Markdown ya da Anki notu olarak, sözcüğü gördüğünüz cümleyle birlikte kopyalayın.
+
+TARAYICINIZDAN NE ÇIKAR
+- Seçtiğiniz metin, yanıtı verecek kaynaklara gönderilir: Wiktionary, Wikipedia, freedictionaryapi.com, Datamuse, Tatoeba, Stack Exchange, npm, PyPI, crates.io ve MDN. Varsayılan ayarda bu, metni seçtiğiniz anda olur; her seferinde kendiniz karar vermek isterseniz düğmeyi ya da değiştirici tuşu seçin.
+- Çevrimiçi çeviri (Google Çeviri ya da MyMemory), siz açana kadar kapalıdır.
+- İsteğe bağlı: bir sayfaya sağ tıklayıp kendi Anthropic API anahtarınızla Claude'a o sayfayı sorun. Yalnızca seçtiğiniz sayfa Anthropic'e gönderilir. Ücretini Anthropic sizden alır.
+- Ölçümleme yok, reklam yok, hesap yok; geliştiriciye hiçbir veriniz ulaşmaz.
+
+NE YAPMAZ
+- Bütün sayfayı çeviren bir araç değildir.
+- Arayüz İngilizcedir. Tanımlar çoğunlukla İngilizce kaynaklardan gelir.
+
+Açık kaynak (MIT): https://github.com/mmdemirbas/quick-lookup-extension</pre>
+      <div class="meta"><span class="count">1719 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+    <p class="src">Türkçe için ayrı ekran görüntüsü yüklemek isteğe bağlıdır; yüklemezseniz yukarıdakiler görünür.</p>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="gizlilik">
+<h2>3. Privacy</h2>
+<p class="doc">Google belgesi: <a href="https://developer.chrome.com/docs/webstore/cws-dashboard-privacy" target="_blank" rel="noopener">Fill out the privacy fields</a></p>
+<p class="intro">Sol menüden <b>Privacy</b> sekmesini açın. Bu alanlar için de belgede karakter sınırı yok.</p>
+<ol class="rows">
+<li class="row" id="giz-amac" data-name="Single purpose description">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Single purpose description</span></div>
+    <p class="todo">Uzantının tek amacını anlatan bu metni yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Help a reader understand what they are reading: show the meaning of the text they select in a card on the page and, when they ask, answer a question about that same page.</pre>
+      <div class="meta"><span class="count">170 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-storage" data-name="Permission justification: storage">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Permission justification: storage</span></div>
+    <p class="todo"><code>storage</code> izninin yanındaki kutuya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Saves the reader's settings, per-site rules, recent lookups, a cache of answers and their own API key.</pre>
+      <div class="meta"><span class="count">102 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-unlimited" data-name="Permission justification: unlimitedStorage">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Permission justification: unlimitedStorage</span></div>
+    <p class="todo"><code>unlimitedStorage</code> izninin yanındaki kutuya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Dictionary files the reader installs for offline lookup are about 5 MB each, more than the default quota allows in total.</pre>
+      <div class="meta"><span class="count">121 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-context" data-name="Permission justification: contextMenus">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Permission justification: contextMenus</span></div>
+    <p class="todo"><code>contextMenus</code> izninin yanındaki kutuya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Adds right-click items to look up the selection, open the panel and ask about the current page.</pre>
+      <div class="meta"><span class="count">95 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-activetab" data-name="Permission justification: activeTab">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Permission justification: activeTab</span></div>
+    <p class="todo"><code>activeTab</code> izninin yanındaki kutuya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">The toolbar popup reads the current tab's address so the reader can change how the card opens on that site.</pre>
+      <div class="meta"><span class="count">107 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-sidepanel" data-name="Permission justification: sidePanel">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Permission justification: sidePanel</span></div>
+    <p class="todo"><code>sidePanel</code> izninin yanındaki kutuya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Shows the current card, the recent lookups and the page conversation beside the page.</pre>
+      <div class="meta"><span class="count">85 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-host" data-name="Host permission justification">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Host permission justification</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Bütün site izinleri için tek bir kutu var; bu metni oraya yapıştırın.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Each host is a data source that answers a lookup: wikipedia.org (summaries), wiktionary.org and freedictionaryapi.com (definitions), api.datamuse.com (related words and frequency), tatoeba.org (example sentences), api.stackexchange.com (descriptions of programming terms), registry.npmjs.org, pypi.org, crates.io (package facts, on pages about those ecosystems), developer.mozilla.org (web reference), api.mymemory.translated.net and translate.googleapis.com (translation, only when switched on), api.anthropic.com (questions about a page, only with the reader's own key). The content script runs on all sites because the reader can select text on any page; it only listens for a selection until they make one.</pre>
+      <div class="meta"><span class="count">710 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="giz-uzak" data-name="Remote Code">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Remote Code</span></div>
+    <div class="choice">Seçin: <span class="val">No, I am not using remote code.</span> <span class="src">review.md</span></div>
+  </div>
+</li>
+<li class="row" id="giz-veri" data-name="Data usage: collected data">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Data usage</span><span class="badge">ilk kutu grubu</span></div>
+    <p class="todo">Toplanan veri türlerinde yalnızca bu dördünü işaretleyin; gerekçeler <code>review.md</code>'den.</p>
+    <ul class="picks">
+      <li><span class="choice"><span class="val">Personally identifiable information</span></span> An email address, only if typed for MyMemory</li>
+      <li><span class="choice"><span class="val">Authentication information</span></span> The reader's own Anthropic API key</li>
+      <li><span class="choice"><span class="val">Web history</span></span> The host name kept with recent lookups; a page's address when the reader asks about it</li>
+      <li><span class="choice"><span class="val">Website content</span></span> Selected text; page text when asked about</li>
+    </ul>
+    <p>Boş bırakın: Health, financial, personal communications, location, user activity.</p>
+  </div>
+</li>
+<li class="row own" id="giz-beyan-1" data-name="Certification: no sale or transfer">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Certification 1</span><span class="badge own">bunu siz işaretleyin</span></div>
+    <p class="todo">Kullanıcı verisini onaylı kullanımlar dışında satmadığınızı ya da başkasına aktarmadığınızı beyan eder.</p>
+  </div>
+</li>
+<li class="row own" id="giz-beyan-2" data-name="Certification: single purpose only">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Certification 2</span><span class="badge own">bunu siz işaretleyin</span></div>
+    <p class="todo">Veriyi uzantının tek amacıyla ilgisiz bir iş için kullanmadığınızı beyan eder.</p>
+  </div>
+</li>
+<li class="row own" id="giz-beyan-3" data-name="Certification: no creditworthiness or lending">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Certification 3</span><span class="badge own">bunu siz işaretleyin</span></div>
+    <p class="todo">Veriyi kredi değerliliğini belirlemek ya da borç vermek için kullanmadığınızı beyan eder.</p>
+    <p class="src">Üç beyanın özeti <code>review.md</code>'den; Google'ın belgesi bu kutuların metnini sıralamıyor. Tam metni panelde okuyup kendiniz işaretleyin.</p>
+  </div>
+</li>
+<li class="row" id="giz-politika" data-name="Privacy policy URL">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Privacy policy URL</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Gizlilik politikasının adresini yapıştırın, sonra sekmeyi kaydedin.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="listing.md">https://github.com/mmdemirbas/quick-lookup-extension/blob/main/docs/store/privacy-policy.md</pre>
+      <div class="meta"><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="dagitim">
+<h2>4. Distribution</h2>
+<p class="doc">Google belgeleri: <a href="https://developer.chrome.com/docs/webstore/cws-dashboard-distribution" target="_blank" rel="noopener">Prepare to publish: set up distribution</a> · <a href="https://developer.chrome.com/docs/webstore/publish" target="_blank" rel="noopener">Publish</a> (ücretli olup olmadığı)</p>
+<p class="intro"><code>submit.md</code>: ücretsiz, herkese açık, bütün bölgeler.</p>
+<ol class="rows">
+<li class="row" id="dag-ucret" data-name="Payments: free">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Payments</span><span class="badge maybe">adı farklı olabilir, görünmeyebilir</span></div>
+    <div class="choice">Seçin: <span class="val">Free</span> <span class="src">submit.md</span></div>
+    <p class="src">Google'ın yayımlama sayfası bu sekmede ücretli olup olmadığının bildirildiğini söylüyor, dağıtım sayfası ise böyle bir alan göstermiyor.</p>
+  </div>
+</li>
+<li class="row" id="dag-gorunurluk" data-name="Visibility">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Visibility</span></div>
+    <div class="choice">Seçin: <span class="val">Public</span> <span class="src">submit.md</span></div>
+  </div>
+</li>
+<li class="row" id="dag-bolge" data-name="Distribution: All regions">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Distribution</span></div>
+    <div class="choice">Seçin: <span class="val">All regions</span> <span class="src">submit.md</span></div>
+    <p class="todo">Sonra sekmeyi kaydedin.</p>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="test">
+<h2>5. Test instructions</h2>
+<p class="doc">Google belgesi: <a href="https://developer.chrome.com/docs/webstore/cws-dashboard-test-instructions" target="_blank" rel="noopener">Provide test instructions</a></p>
+<p class="intro">Sol menüden <b>Test instructions</b> sekmesini açın. Google'ın belgesi bu sekmenin alan adlarını vermiyor; metin kutusunun adı panelde farklı olabilir. Kullanıcı adı ya da parola alanı görürseniz boş bırakın: hesap gerekmez.</p>
+<ol class="rows">
+<li class="row" id="test-ana" data-name="Test instructions">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Test instructions</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Bu metni yönerge kutusuna yapıştırın.</p>
+    <div class="note"><p><code>review.md</code>'de bu metnin son cümlesinin sonunda bir yer tutucu var: incelemeciye verilecek API anahtarının yeri. O kısmı buraya almadım; anahtar yalnızca panele girilir. İsterseniz aşağıdaki isteğe bağlı adımla ekleyin.</p></div>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">No account is needed.
+1. Open any English article and double-click a word. A card opens under it; sources answer within a few seconds.
+2. Right-click the page &gt; "Open the Quick Lookup panel" to see the card and recent lookups.
+3. The toolbar popup changes how the card opens on the current site; Settings holds the rest.
+Optional feature: right-click &gt; "Discuss this page with Claude" needs the reader's own Anthropic API key, entered in Settings.</pre>
+      <div class="meta"><span class="count">447 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="test-chrome" data-name="Test instructions: Chrome ek">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Test instructions, ek</span></div>
+    <p class="todo">Aynı kutuda, metnin sonuna yeni bir satır açıp bunu ekleyin; <code>review.md</code> bunu yalnızca Chrome için istiyor.</p>
+    <div class="copywrap">
+      <pre class="box" data-src="review.md">Settings also offers a "local bridge" as the chat backend. It is an optional program from the public repository that the reader runs on their own computer (127.0.0.1). It is off by default and nothing else depends on it.</pre>
+      <div class="meta"><span class="count">220 karakter</span><button type="button" data-act="copy">Kopyala</button></div>
+    </div>
+  </div>
+</li>
+<li class="row" id="test-anahtar" data-name="İncelemeci için API anahtarı">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">İncelemeci için API anahtarı</span><span class="badge opt">isteğe bağlı</span></div>
+    <p class="todo">Harcama sınırı olan bir Anthropic API anahtarı oluşturun ve onu yalnızca panele, yönerge metninin sonuna yapıştırın.</p>
+    <div class="note"><p><code>submit.md</code>: ya incelemeciler için harcama sınırlı bir anahtar oluşturun ya da o satırı notlardan çıkarıp bir soru gelmesini bekleyin. Anahtarı hiçbir dosyaya yazmayın, depoya koymayın.</p></div>
+    <p>Anahtarı aşağıya yapıştırırsanız düğme <code>Test key: </code> ile birleştirip kopyalar. Bu sayfa anahtarı saklamaz; kopyaladıktan sonra kutu boşalır.</p>
+    <pre class="box piece" data-src="review.md" hidden>Test key: </pre>
+    <div class="compose">
+      <label for="anahtar">Anthropic API anahtarı</label>
+      <input id="anahtar" type="password" autocomplete="off" spellcheck="false" placeholder="Anahtar (yalnızca burada, saklanmaz)">
+      <button type="button" data-act="compose">Satırı anahtarla kopyala</button>
+    </div>
+    <p class="src">Anahtar vermeyecekseniz bu adımı geçin ve işaretleyin. Sonra sekmeyi kaydedin.</p>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="gonder">
+<h2>6. Son denetim ve gönderme</h2>
+<p class="doc">Google belgesi: <a href="https://developer.chrome.com/docs/webstore/publish" target="_blank" rel="noopener">Publish · Submit your item, Deferred publishing option</a></p>
+<ol class="rows">
+<li class="row" id="gonder-denetim" data-name="Son denetim">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Son denetim</span></div>
+    <p class="todo">Store listing, Privacy, Distribution ve Test instructions sekmelerinin kaydedildiğine ve panelin eksik alan göstermediğine bakın.</p>
+  </div>
+</li>
+<li class="row own" id="gonder-zaman" data-name="Yayımlama zamanı">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Onay penceresindeki kutu</span><span class="badge own">bunu siz seçin</span><span class="badge maybe">adı farklı olabilir</span></div>
+    <p class="todo">Kutu işaretliyse uzantı inceleme biter bitmez yayımlanır. İşareti kaldırırsanız inceleme bitince yayımlama düğmesine siz basarsınız; bunun için 30 gününüz olur, sonra gönderim taslağa döner.</p>
+    <p class="src">Hazırlık notlarında bu konuda bir karar yok.</p>
+  </div>
+</li>
+<li class="row" id="gonder-incelemeye" data-name="Submit for Review">
+  <label class="tick"><input type="checkbox">Bitti</label>
+  <div class="body">
+    <div class="field"><span class="fname">Submit for Review</span></div>
+    <p class="todo">Submit for Review düğmesine basın ve açılan pencerede onaylayın.</p>
+  </div>
+</li>
+</ol>
+</section>
+
+<section id="sonra" class="after">
+<h2>Gönderdikten sonra</h2>
+<p class="doc">Google belgeleri: <a href="https://developer.chrome.com/docs/webstore/review-process" target="_blank" rel="noopener">Chrome Web Store review process</a> · <a href="https://developer.chrome.com/docs/webstore/publish" target="_blank" rel="noopener">Publish</a> · <a href="https://developer.chrome.com/docs/webstore/images" target="_blank" rel="noopener">Supplying Images</a></p>
+<ul>
+  <li><b>Süre:</b> Google'a göre incelemelerin çoğu birkaç günde biter, ama birkaç hafta sürebilir. Üç haftadan uzun beklerse Google geliştirici desteğine yazmanızı öneriyor.</li>
+  <li><b>Durum:</b> Panelde uzantının satırında görünür. Yayımlamayı ertelediyseniz son tarih de orada yazar.</li>
+  <li><b>E-posta:</b> Ret ve kaldırma bildirimleri varsayılan olarak açıktır. Yayımlandı ya da yayıma hazır bildirimi için Account sayfasında bildirimleri açın.</li>
+  <li><b>Tanıtım görselleri</b> ayrıca incelenir; Store listing'de "Pending Review" görünür. Taslak öğelerde bu durum görünmez.</li>
+  <li><b>Sonraki sürüm:</b> <code>submit.md</code>'ye göre <code>package.json</code>'daki sürümü yükseltin, <code>./ctl build store</code> çalıştırın, yeni zip'i yükleyin. Mağaza daha düşük ya da aynı sürüm numarasını kabul etmez.</li>
+</ul>
+</section>
+
+<footer>Bu sayfa <code>docs/store/yukleme.html</code>. Metinlerin kaynak dosyalarla aynı olduğunu <code>python3 docs/store/yukleme_denetle.py</code> denetler.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = document.body.dataset.store;
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".row"));
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function absPath(rel) { return decodeURIComponent(new URL(rel, location.href).pathname); }
+
+  function refresh() {
+    var done = 0, current = null;
+    rows.forEach(function (r) {
+      var d = !!state[r.id];
+      r.classList.toggle("done", d);
+      r.classList.remove("current");
+      r.querySelector(".tick input").checked = d;
+      if (d) done++; else if (!current) current = r;
+    });
+    if (current) current.classList.add("current");
+    document.getElementById("count").textContent = done + " / " + rows.length + " tamam";
+    document.querySelector(".bar span").style.width = (100 * done / rows.length) + "%";
+    var next = document.getElementById("next");
+    next.textContent = current ? "Sıradaki: " + current.dataset.name : "Hepsi tamam";
+    next.disabled = !current;
+    next.target_ = current;
+  }
+
+  rows.forEach(function (r) {
+    var cb = r.querySelector(".tick input");
+    cb.addEventListener("change", function () {
+      if (cb.checked) state[r.id] = 1; else delete state[r.id];
+      save(); refresh();
+    });
+  });
+
+  document.getElementById("next").addEventListener("click", function () {
+    if (this.target_) this.target_.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (confirm("Bütün işaretler kaldırılsın mı?")) { state = {}; save(); refresh(); }
+  });
+
+  function copyText(text, btn) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } finally { ta.remove(); }
+    }
+    var p = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(text).catch(fallback)
+      : Promise.resolve(fallback());
+    return p.then(function () {
+      var old = btn.textContent;
+      btn.textContent = "Kopyalandı"; btn.classList.add("flash");
+      setTimeout(function () { btn.textContent = old; btn.classList.remove("flash"); }, 1400);
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var act = btn.dataset.act;
+    if (act === "copy") {
+      copyText(btn.closest(".copywrap").querySelector("pre").textContent, btn);
+    } else if (act === "path") {
+      copyText(absPath(btn.closest("[data-rel]").dataset.rel), btn);
+    } else if (act === "compose") {
+      var row = btn.closest(".row");
+      var input = row.querySelector(".compose input");
+      var key = input.value.trim();
+      if (!key) { input.focus(); return; }
+      var pieces = row.querySelectorAll("pre.piece");
+      var text = pieces[0].textContent + key + (pieces[1] ? pieces[1].textContent : "");
+      copyText(text, btn).then(function () { input.value = ""; });
+    }
+  });
+
+  document.querySelectorAll("[data-rel]").forEach(function (el) {
+    var path = el.querySelector(".path");
+    if (path) path.textContent = absPath(el.dataset.rel);
+    var img = el.querySelector("img");
+    if (!img) return;
+    var dim = el.querySelector(".dim");
+    var want = el.dataset.size.split("x").map(Number);
+    function check() {
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (w === want[0] && h === want[1]) {
+        dim.textContent = w + " x " + h + " px, istenen ölçüde"; dim.className = "dim ok";
+      } else {
+        dim.textContent = w + " x " + h + " px; istenen " + want[0] + " x " + want[1]; dim.className = "dim bad";
+      }
+    }
+    img.addEventListener("error", function () { dim.textContent = "Dosya bulunamadı"; dim.className = "dim bad"; });
+    if (img.complete && img.naturalWidth) check(); else img.addEventListener("load", check);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
